@@ -23,4 +23,14 @@ class Resident extends Model
     {
         return $this->birth_date->age;
     }
+    public function medications()
+    {
+        return $this->hasMany(Medication::class);
+    }
+
+    // Un residente tiene muchas dosis, A TRAVÉS de sus medicamentos
+    public function doseRecords()
+    {
+        return $this->hasManyThrough(DoseRecord::class, Medication::class);
+    }
 }

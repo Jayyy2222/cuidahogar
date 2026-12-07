@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\AuthController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Api\ResidentController;
 
 // ─── Públicas ───
 Route::post('/login', [AuthController::class, 'login'])
@@ -13,6 +14,5 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
 
     // Ruta de PRUEBA de roles (la quitaremos en la Fase 3)
-    Route::get('/solo-personal', fn () => ['message' => 'Hola, personal del asilo'])
-        ->middleware('role:admin,nurse');
+            Route::apiResource('residents', ResidentController::class);
 });

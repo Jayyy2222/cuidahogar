@@ -50,4 +50,9 @@ class Resident extends Model
                     ->withPivot('relationship')
                     ->withTimestamps();
     }
+        // Solo el signo vital MÁS RECIENTE (para mostrar en tarjetas)
+    public function latestVitalSign()
+    {
+        return $this->hasOne(VitalSign::class)->latestOfMany('measured_at');
+    }
 }

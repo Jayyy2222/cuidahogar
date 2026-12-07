@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-#[Fillable(['name', 'email', 'password'])]
+#[Fillable(['name', 'email', 'role', 'phone', 'password'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -29,4 +29,17 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
+
+    // Muchos a muchos: los residentes de este familiar
+    public function residents()
+    {
+        return $this->belongsToMany(Resident::class, 'family_resident')
+                    ->withPivot('relationship')
+                    ->withTimestamps();
+    }
+
+    // Ayudas para revisar el rol
+    public function isAdmin(): bool  { return $this->role === 'admin'; }
+    public function isNurse(): bool  { return $this->role === 'nurse'; }
+    public function isFamily(): bool { return $this->role === 'family'; }
 }

@@ -33,4 +33,21 @@ class Resident extends Model
     {
         return $this->hasManyThrough(DoseRecord::class, Medication::class);
     }
+        public function vitalSigns()
+    {
+        return $this->hasMany(VitalSign::class);
+    }
+
+    public function alerts()
+    {
+        return $this->hasMany(Alert::class);
+    }
+
+    // Muchos a muchos: los familiares de este residente
+    public function familyMembers()
+    {
+        return $this->belongsToMany(User::class, 'family_resident')
+                    ->withPivot('relationship')
+                    ->withTimestamps();
+    }
 }

@@ -7,6 +7,8 @@ import Turno from './pages/Turno';
 import Pendiente from './pages/Pendiente';
 import Residentes from './pages/Residentes';
 import ResidenteDetalle from './pages/ResidenteDetalle';
+import Alertas from './pages/Alertas';
+import MiFamiliar from './pages/MiFamiliar';
 // "/" lleva a cada rol a su página principal
 function RedireccionInicio() {
   const { user } = useAuth();
@@ -24,7 +26,7 @@ export default function App() {
           <Route element={<ProtectedRoute />}>
             <Route element={<Layout />}>
               <Route path="/" element={<RedireccionInicio />} />
-              <Route path="/alertas" element={<Pendiente titulo="Alertas" />} />
+                            <Route path="/alertas" element={<Alertas />} />
 
               {/* Solo personal */}
               <Route element={<ProtectedRoute roles={['admin', 'nurse']} />}>
@@ -40,7 +42,7 @@ export default function App() {
 
               {/* Solo familia */}
               <Route element={<ProtectedRoute roles={['family']} />}>
-                <Route path="/mi-familiar" element={<Pendiente titulo="Mi familiar" />} />
+                                <Route path="/mi-familiar" element={<MiFamiliar />} />
               </Route>
             </Route>
           </Route>

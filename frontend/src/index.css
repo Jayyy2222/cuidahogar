@@ -183,3 +183,29 @@ select, textarea { padding: .7rem; border: 1px solid var(--borde); border-radius
 .mensaje-critical, .mensaje-error { background: #fee2e2; color: #991b1b; }
 form.tarjeta { display: grid; gap: .5rem; }
 form.tarjeta .btn-primario { justify-self: start; padding-inline: 1.5rem; }
+/* ─── Contador del menú ─── */
+.menu-contador { margin-left: auto; background: var(--rojo); color: #fff; font-size: .75rem; font-weight: 800;
+                 min-width: 22px; height: 22px; padding: 0 .4rem; border-radius: 999px; display: grid; place-items: center; }
+
+/* ─── Alertas ─── */
+.lista-alertas { display: grid; gap: .6rem; }
+.alerta-card { display: flex; justify-content: space-between; align-items: center; gap: 1rem; background: #fff;
+               border: 1px solid var(--borde); border-left: 6px solid #f59e0b; border-radius: 12px; padding: 1rem; }
+.alerta-card.nivel-borde-critical { border-left-color: var(--rojo); }
+.alerta-card.nivel-borde-info { border-left-color: #0284c7; }
+.alerta-card.atendida { opacity: .75; border-left-color: #16a34a; }
+.alerta-cuerpo { display: grid; gap: .3rem; }
+.alerta-tipo { display: flex; gap: .5rem; align-items: center; font-size: .9rem; color: var(--gris); }
+.alerta-mensaje { font-size: 1.05rem; }
+.alerta-card a { color: var(--verde); font-weight: 600; }
+.atendida-por { color: #166534; }
+.badge.nivel-critical { background: #fee2e2; color: #991b1b; }
+.badge.nivel-warning { background: #ffedd5; color: #9a3412; }
+.badge.nivel-info { background: #e0f2fe; color: #075985; }
+
+/* ─── Paginación ─── */
+.paginacion { display: flex; justify-content: center; align-items: center; gap: 1rem; margin-top: 1rem; color: var(--gris); }
+
+@media (max-width: 800px) {
+  .alerta-card { flex-direction: column; align-items: stretch; }
+}

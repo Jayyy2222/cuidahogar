@@ -8,7 +8,8 @@ use App\Http\Controllers\Api\ResidentController;
 use App\Http\Controllers\Api\UserController;
 use App\Http\Controllers\Api\VitalSignController;
 use Illuminate\Support\Facades\Route;
-
+use App\Http\Controllers\Api\CuidaBotController;
+use App\Http\Controllers\Api\DeviceController;
 // ─── Públicas ───
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:5,1');
 
@@ -45,5 +46,13 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::apiResource('users', UserController::class)->except('show');
         Route::post('/users/{user}/residents', [UserController::class, 'linkResident']);
         Route::delete('/users/{user}/residents/{resident}', [UserController::class, 'unlinkResident']);
+                Route::apiResource('devices', DeviceController::class)->except('show');
+        Route::post('/devices/{device}/token', [DeviceController::class, 'regenerateToken']);
     });
+});
+// ─── CuidaBot (token de dispositivo) ───
+Route::prefix('device')->middleware(['device', 'throttle:60,1'])->group(function () {
+    Route::get('/status', [CuidaBotController::class, 'status']);
+    Route::post('/confirm', [CuidaBotController::class, 'confirm']);
+    Route::post('/help', [CuidaBotController::class, 'help']);
 });

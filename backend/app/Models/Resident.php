@@ -55,4 +55,8 @@ class Resident extends Model
     {
         return $this->hasOne(VitalSign::class)->latestOfMany('measured_at');
     }
+        public function device()
+    {
+        return $this->hasOne(Device::class);
+    }
 }

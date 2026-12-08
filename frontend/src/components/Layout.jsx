@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
-import { Bell, ClipboardCheck, HeartHandshake, LogOut, UserCog, Users } from 'lucide-react';
+import { Bell, Bot, ClipboardCheck, HeartHandshake, LogOut, UserCog, Users } from 'lucide-react';
 import { api } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import Logo from './Logo';
@@ -14,6 +14,7 @@ const MENU = [
   { to: '/residentes', texto: 'Residentes', Icono: Users, roles: ['admin', 'nurse'] },
   { to: '/mi-familiar', texto: 'Mi familiar', Icono: HeartHandshake, roles: ['family'] },
   { to: '/alertas', texto: 'Alertas', Icono: Bell, roles: ['admin', 'nurse', 'family'], contador: true },
+  { to: '/dispositivos', texto: 'CuidaBots', Icono: Bot, roles: ['admin'] },
   { to: '/usuarios', texto: 'Usuarios', Icono: UserCog, roles: ['admin'] },
 ];
 

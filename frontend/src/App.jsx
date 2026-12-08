@@ -10,6 +10,7 @@ import Alertas from './pages/Alertas';
 import MiFamiliar from './pages/MiFamiliar';
 import Usuarios from './pages/Usuarios';
 import { ThemeProvider } from './context/ThemeContext';
+import Dispositivos from './pages/Dispositivos';
 // "/" lleva a cada rol a su página principal
 function RedireccionInicio() {
   const { user } = useAuth();
@@ -40,6 +41,7 @@ export default function App() {
               {/* Solo admin */}
               <Route element={<ProtectedRoute roles={['admin']} />}>
                                 <Route path="/usuarios" element={<Usuarios />} />
+                                                <Route path="/dispositivos" element={<Dispositivos />} />
               </Route>
 
               {/* Solo familia */}

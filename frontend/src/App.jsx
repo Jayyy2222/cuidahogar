@@ -5,7 +5,8 @@ import Layout from './components/Layout';
 import Login from './pages/Login';
 import Turno from './pages/Turno';
 import Pendiente from './pages/Pendiente';
-
+import Residentes from './pages/Residentes';
+import ResidenteDetalle from './pages/ResidenteDetalle';
 // "/" lleva a cada rol a su página principal
 function RedireccionInicio() {
   const { user } = useAuth();
@@ -28,7 +29,8 @@ export default function App() {
               {/* Solo personal */}
               <Route element={<ProtectedRoute roles={['admin', 'nurse']} />}>
                 <Route path="/turno" element={<Turno />} />
-                <Route path="/residentes" element={<Pendiente titulo="Residentes" />} />
+                <Route path="/residentes" element={<Residentes />} />
+                <Route path="/residentes/:id" element={<ResidenteDetalle />} />
               </Route>
 
               {/* Solo admin */}

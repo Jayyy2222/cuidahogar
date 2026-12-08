@@ -133,3 +133,53 @@ select, textarea { padding: .7rem; border: 1px solid var(--borde); border-radius
   .dosis { flex-direction: column; }
   .dosis-acciones { align-items: stretch; }
 }
+/* ─── Lista de residentes ─── */
+.buscador { width: 100%; margin: .5rem 0 1rem; font-size: 1rem; }
+.grilla-residentes { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: .75rem; }
+.residente-card { position: relative; display: flex; gap: .9rem; align-items: center; padding: 1rem;
+                  background: #fff; border: 1px solid var(--borde); border-radius: 14px;
+                  text-decoration: none; color: inherit; transition: box-shadow .15s, transform .15s; }
+.residente-card:hover { box-shadow: 0 6px 18px rgba(0,0,0,.08); transform: translateY(-2px); }
+.residente-info { display: grid; gap: .15rem; }
+.residente-info small { color: var(--gris); }
+.avatar { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; flex-shrink: 0;
+          background: var(--verde-claro); color: var(--verde); font-weight: 800; }
+.avatar.grande { width: 72px; height: 72px; font-size: 1.5rem; }
+.alergia { color: var(--rojo) !important; font-weight: 600; }
+.alergia.fuerte { margin: .4rem 0 0; background: #fee2e2; padding: .3rem .6rem; border-radius: 8px; display: inline-block; }
+.globo { position: absolute; top: .6rem; right: .6rem; background: var(--rojo); color: #fff; font-size: .8rem;
+         font-weight: 800; min-width: 24px; height: 24px; border-radius: 999px; display: grid; place-items: center; }
+
+/* ─── Ficha ─── */
+.ficha { display: grid; gap: 1rem; }
+.volver { color: var(--verde); text-decoration: none; font-weight: 600; }
+.ficha-cabecera { display: flex; gap: 1.2rem; align-items: center; }
+.subtitulo-normal { margin: 0; color: var(--gris); }
+.ficha-grilla { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem; }
+.tarjeta h2 { margin: 0 0 .8rem; font-size: 1.1rem; }
+.gris { color: var(--gris); }
+.pequeno { font-size: .85rem; }
+.lista-simple { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; }
+.fila-dosis { display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
+
+.signos { display: grid; grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); gap: .5rem; margin-bottom: .6rem; }
+.signo { background: var(--fondo); border-radius: 10px; padding: .6rem; display: grid; text-align: center; }
+.signo strong { font-size: 1.3rem; }
+.signo small { color: var(--gris); font-size: .75rem; }
+
+.aviso-alertas { display: grid; gap: .4rem; }
+.alerta-linea { margin: 0; padding: .7rem 1rem; border-radius: 10px; font-weight: 600; }
+.alerta-linea small { font-weight: 400; color: var(--gris); }
+.nivel-critical { background: #fee2e2; color: #991b1b; }
+.nivel-warning { background: #ffedd5; color: #9a3412; }
+.nivel-info { background: #e0f2fe; color: #075985; }
+
+/* ─── Formulario de signos ─── */
+.form-grilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: .75rem; margin-bottom: .75rem; }
+.error-campo { color: var(--rojo); font-weight: 400; }
+.mensaje { margin: .75rem 0; padding: .7rem 1rem; border-radius: 10px; font-weight: 600; }
+.mensaje-ok { background: #dcfce7; color: #166534; }
+.mensaje-warning { background: #ffedd5; color: #9a3412; }
+.mensaje-critical, .mensaje-error { background: #fee2e2; color: #991b1b; }
+form.tarjeta { display: grid; gap: .5rem; }
+form.tarjeta .btn-primario { justify-self: start; padding-inline: 1.5rem; }

@@ -22,15 +22,8 @@ class GenerateDailyDoses extends Command
             ->whereDate('start_date', '<=', $fecha)
             ->where(fn ($q) => $q->whereNull('end_date')->orWhereDate('end_date', '>=', $fecha))
             ->whereHas('resident', fn ($q) => $q->where('status', 'active'))
-            ->each(function (Medication $med) use ($fecha, &$creadas) {
-                foreach ($med->schedule_times as $hora) {
-                    $dosis = $med->doseRecords()->firstOrCreate([
-                        'scheduled_at' => $fecha->copy()->setTimeFromTimeString($hora),
-                    ]);
-                    if ($dosis->wasRecentlyCreated) {
-                        $creadas++;
-                    }
-                }
+                        ->each(function (Medication $med) use ($fecha, &$creadas) {
+                $creadas += $med->generateDosesFor($fecha);
             });
 
         $this->info("Dosis creadas para {$fecha->toDateString()}: {$creadas}");

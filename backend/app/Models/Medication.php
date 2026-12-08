@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
+use Illuminate\Support\Carbon;
 class Medication extends Model
 {
     protected $fillable = [
@@ -28,5 +29,26 @@ class Medication extends Model
     public function doseRecords()
     {
         return $this->hasMany(DoseRecord::class);
+    }
+        /**
+     * Crea las dosis de este medicamento para una fecha.
+     * $soloFuturas = true → solo las de horas que aún no pasaron (útil al crearlo a media mañana).
+     */
+    public function generateDosesFor(Carbon $fecha, bool $soloFuturas = false): int
+    {
+        $creadas = 0;
+
+        foreach ($this->schedule_times as $hora) {
+            $momento = $fecha->copy()->setTimeFromTimeString($hora);
+
+            if ($soloFuturas && $momento->lte(now())) {
+                continue;
+            }
+            if ($this->doseRecords()->firstOrCreate(['scheduled_at' => $momento])->wasRecentlyCreated) {
+                $creadas++;
+            }
+        }
+
+        return $creadas;
     }
 }

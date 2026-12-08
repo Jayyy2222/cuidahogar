@@ -14,7 +14,9 @@ class DoseResource extends JsonResource
             'scheduled_at' => $this->scheduled_at->format('Y-m-d H:i'),
             'time'         => $this->scheduled_at->format('H:i'),
             'status'       => $this->status,
-            'is_late'      => $this->status === 'pending' && $this->scheduled_at->lt(now()->subMinutes(30)),
+            // Atrasada = pendiente y ya pasó el tiempo de aviso a enfermería (config)
+            'is_late'      => $this->status === 'pending'
+                              && $this->scheduled_at->lt(now()->subMinutes(config('cuidahogar.doses.notify_after'))),
             'given_at'     => $this->given_at?->format('H:i'),
             'given_by'     => $this->whenLoaded('nurse', fn () => $this->nurse?->name),
             'source'       => $this->source,

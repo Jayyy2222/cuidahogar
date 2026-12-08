@@ -24,4 +24,8 @@ class Alert extends Model
     {
         return $this->belongsTo(User::class, 'attended_by');
     }
+        public function doseRecord()
+    {
+        return $this->belongsTo(DoseRecord::class);
+    }
 }

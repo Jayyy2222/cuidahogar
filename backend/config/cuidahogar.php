@@ -5,6 +5,10 @@
 // *_high: alerta si el valor es MAYOR O IGUAL | *_low: alerta si es MENOR
 
 return [
+        'doses' => [
+        'notify_after' => 15,   // minutos sin confirmar → avisar a enfermería
+        'missed_after' => 60,   // minutos sin registro → dosis omitida (alerta crítica)
+    ],
     'vitals' => [
         'systolic' => [            // presión sistólica (mmHg)
             'critical_high' => 180, 'warning_high' => 160,

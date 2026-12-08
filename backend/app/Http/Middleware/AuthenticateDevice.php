@@ -22,7 +22,11 @@ class AuthenticateDevice
         }
 
         // Registrar que está vivo (sin tocar updated_at)
-        $device->forceFill(['last_seen_at' => now()])->saveQuietly();
+                $cambios = ['last_seen_at' => now()];
+        if ($fw = $request->header('X-Firmware')) {
+            $cambios['firmware'] = substr($fw, 0, 20);
+        }
+        $device->forceFill($cambios)->saveQuietly();
 
         // Dejar el dispositivo disponible para el controlador
         $request->attributes->set('device', $device);

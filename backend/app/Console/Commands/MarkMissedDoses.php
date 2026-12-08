@@ -7,29 +7,40 @@ use Illuminate\Console\Command;
 
 class MarkMissedDoses extends Command
 {
-    protected $signature = 'doses:mark-missed {--minutes=60 : Minutos de tolerancia}';
+    protected $signature = 'doses:mark-missed {--minutes= : Minutos de tolerancia (por defecto, la configuración)}';
 
-    protected $description = 'Marca como omitidas las dosis pendientes vencidas y genera una alerta';
+    protected $description = 'Marca como omitidas las dosis vencidas y escala su alerta a crítica';
 
     public function handle(): int
     {
-        $limite = now()->subMinutes((int) $this->option('minutes'));
+        $minutos = (int) ($this->option('minutes') ?? config('cuidahogar.doses.missed_after'));
 
         $vencidas = DoseRecord::with('medication.resident')
             ->where('status', 'pending')
-            ->where('scheduled_at', '<', $limite)
+            ->where('scheduled_at', '<', now()->subMinutes($minutos))
             ->get();
 
         foreach ($vencidas as $dosis) {
             $dosis->update(['status' => 'missed']);
 
             $med = $dosis->medication;
-            $med->resident->alerts()->create([
-                'type'    => 'missed_dose',
-                'level'   => 'warning',
-                'source'  => 'system',
-                'message' => "Dosis de {$med->name} {$med->dose} de las {$dosis->scheduled_at->format('H:i')} no registrada",
-            ]);
+            $texto = "{$med->resident->first_name} no tomó su {$med->name} {$med->dose} "
+                   . "de las {$dosis->scheduled_at->format('H:i')} (dosis omitida)";
+
+            // Si ya había un aviso abierto de esta dosis, se ESCALA; si no, se crea
+            $abierta = $dosis->alerts()->where('status', 'open')->first();
+
+            if ($abierta) {
+                $abierta->update(['level' => 'critical', 'message' => $texto]);
+            } else {
+                $med->resident->alerts()->create([
+                    'dose_record_id' => $dosis->id,
+                    'type'    => 'missed_dose',
+                    'level'   => 'critical',
+                    'source'  => 'system',
+                    'message' => $texto,
+                ]);
+            }
         }
 
         $this->info("Dosis marcadas como omitidas: {$vencidas->count()}");

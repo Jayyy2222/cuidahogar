@@ -10,9 +10,6 @@ use Illuminate\Support\Collection;
 
 class CuidaBotController extends Controller
 {
-    // Una dosis se puede confirmar desde su hora y hasta 60 minutos después
-    private const VENTANA_MIN = 60;
-
     // GET /api/device/status  → lo consulta el CuidaBot cada 30 s
     public function status(Request $request)
     {
@@ -45,7 +42,7 @@ class CuidaBotController extends Controller
                 'first_name' => $residente->first_name,
                 'full_name'  => "{$residente->first_name} {$residente->last_name}",
             ],
-            // Dosis que tocan AHORA (el CuidaBot muestra la cara de recordatorio)
+            // Dosis que tocan AHORA (el CuidaBot muestra el recordatorio)
             'due' => $porConfirmar->map(fn ($d) => [
                 'dose_id'      => $d->id,
                 'time'         => $d->scheduled_at->format('H:i'),
@@ -53,7 +50,7 @@ class CuidaBotController extends Controller
                 'dose'         => $d->medication->dose,
                 'instructions' => $d->medication->instructions,
             ])->values(),
-            // La siguiente del día (para mostrar "Próxima: 13:00 Metformina")
+            // La siguiente del día (para mostrar "Próx. 13:00")
             'next' => $proxima ? [
                 'time' => $proxima->scheduled_at->format('H:i'),
                 'name' => $proxima->medication->name,
@@ -79,6 +76,7 @@ class CuidaBotController extends Controller
         }
 
         foreach ($dosis as $d) {
+            // Al pasar a "given", el evento del modelo cierra solo la alerta de esta dosis
             $d->update([
                 'status'   => 'given',
                 'given_at' => now(),
@@ -126,13 +124,16 @@ class CuidaBotController extends Controller
         return $request->attributes->get('device');
     }
 
-    // Pendientes cuya hora ya llegó (hasta 60 min de antigüedad)
+    // Pendientes cuya hora ya llegó, hasta que se cumple el tiempo de "omitida" (config)
     private function dosisPorConfirmar(Resident $residente): Collection
     {
         return $residente->doseRecords()
             ->with('medication:id,name,dose,instructions')
             ->where('dose_records.status', 'pending')
-            ->whereBetween('scheduled_at', [now()->subMinutes(self::VENTANA_MIN), now()->addMinute()])
+            ->whereBetween('scheduled_at', [
+                now()->subMinutes(config('cuidahogar.doses.missed_after')),
+                now()->addMinute(),
+            ])
             ->orderBy('scheduled_at')
             ->get();
     }

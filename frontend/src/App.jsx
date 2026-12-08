@@ -9,6 +9,7 @@ import ResidenteDetalle from './pages/ResidenteDetalle';
 import Alertas from './pages/Alertas';
 import MiFamiliar from './pages/MiFamiliar';
 import Usuarios from './pages/Usuarios';
+import { ThemeProvider } from './context/ThemeContext';
 // "/" lleva a cada rol a su página principal
 function RedireccionInicio() {
   const { user } = useAuth();
@@ -17,9 +18,10 @@ function RedireccionInicio() {
 
 export default function App() {
   return (
-    <BrowserRouter>
-      <AuthProvider>
-        <Routes>
+    <ThemeProvider>
+      <BrowserRouter>
+        <AuthProvider>
+          <Routes>
           <Route path="/login" element={<Login />} />
 
           {/* Con sesión: todo dentro del Layout (menú lateral) */}
@@ -49,7 +51,8 @@ export default function App() {
 
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
-      </AuthProvider>
-    </BrowserRouter>
+        </AuthProvider>
+      </BrowserRouter>
+    </ThemeProvider>
   );
 }

@@ -1,10 +1,24 @@
 <!doctype html>
-<html lang="en">
+<html lang="es">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>frontend</title>
+    <title>CuidaHogar</title>
+
+    <!-- Tipografía Figtree -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+    <!-- Aplica el tema ANTES de que React cargue (evita un destello blanco de noche) -->
+    <script>
+      (function () {
+        var modo = localStorage.getItem('tema') || 'auto';
+        var h = new Date().getHours();
+        var oscuro = modo === 'dark' || (modo === 'auto' && (h >= 19 || h < 7));
+        document.documentElement.dataset.theme = oscuro ? 'dark' : 'light';
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

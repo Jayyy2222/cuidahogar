@@ -1,22 +1,22 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Bot, Check, CircleCheck, FileText, Pill, RefreshCw, TriangleAlert } from 'lucide-react';
 import { api } from '../api/client';
 
 const ESTADOS = { pending: 'Pendiente', given: 'Dada', missed: 'Omitida', refused: 'Rechazada' };
 
 const FILTROS = [
   { id: 'pendientes', texto: 'Pendientes' },
-  { id: 'atrasadas',  texto: 'Atrasadas' },
-  { id: 'todas',      texto: 'Todas' },
+  { id: 'atrasadas', texto: 'Atrasadas' },
+  { id: 'todas', texto: 'Todas' },
 ];
 
 export default function Turno() {
-  const [datos, setDatos] = useState(null);        // respuesta de /api/shift
+  const [datos, setDatos] = useState(null);
   const [error, setError] = useState('');
   const [filtro, setFiltro] = useState('pendientes');
-  const [ocupado, setOcupado] = useState(null);    // id de la dosis que se está guardando
-  const [omitiendo, setOmitiendo] = useState(null); // dosis abierta en el modal
+  const [ocupado, setOcupado] = useState(null);
+  const [omitiendo, setOmitiendo] = useState(null);
 
-  // Pedir el turno al servidor
   const cargar = useCallback(async () => {
     try {
       setDatos(await api('/shift'));
@@ -26,14 +26,12 @@ export default function Turno() {
     }
   }, []);
 
-  // Al abrir la página y luego cada 60 segundos
   useEffect(() => {
     cargar();
     const intervalo = setInterval(cargar, 60_000);
-    return () => clearInterval(intervalo);         // limpiar al salir de la página
+    return () => clearInterval(intervalo);
   }, [cargar]);
 
-  // Cambiar UNA dosis en la lista sin recargar todo
   function reemplazar(dosis) {
     setDatos((d) => ({ ...d, doses: d.doses.map((x) => (x.id === dosis.id ? dosis : x)) }));
   }
@@ -51,7 +49,6 @@ export default function Turno() {
     }
   }
 
-  // Resumen calculado a partir de la lista (se actualiza solo)
   const resumen = useMemo(() => {
     const doses = datos?.doses ?? [];
     const contar = (estado) => doses.filter((d) => d.status === estado).length;
@@ -63,7 +60,6 @@ export default function Turno() {
     };
   }, [datos]);
 
-  // Lista filtrada y agrupada por hora
   const grupos = useMemo(() => {
     const doses = (datos?.doses ?? []).filter((d) =>
       filtro === 'pendientes' ? d.status === 'pending'
@@ -76,7 +72,7 @@ export default function Turno() {
     }, {});
   }, [datos, filtro]);
 
-  if (error) return <div className="tarjeta error">⚠️ {error}</div>;
+  if (error) return <div className="tarjeta error"><TriangleAlert size={18} /> {error}</div>;
   if (!datos) return <div className="tarjeta">Cargando turno…</div>;
 
   const fecha = new Date(`${datos.date}T00:00`).toLocaleDateString('es-BO', {
@@ -91,10 +87,9 @@ export default function Turno() {
           <h1 className="titulo-pagina">Turno de hoy</h1>
           <p className="subtitulo">{fecha}</p>
         </div>
-        <button className="btn-secundario" onClick={cargar}>↻ Actualizar</button>
+        <button className="btn-secundario" onClick={cargar}><RefreshCw size={16} /> Actualizar</button>
       </header>
 
-      {/* Resumen */}
       <div className="resumen">
         <div className="resumen-item"><span>{resumen.total}</span>Programadas</div>
         <div className="resumen-item ok"><span>{resumen.dadas}</span>Dadas</div>
@@ -105,7 +100,6 @@ export default function Turno() {
         <div style={{ width: `${avance}%` }} />
       </div>
 
-      {/* Filtros */}
       <div className="pestanas">
         {FILTROS.map((f) => (
           <button key={f.id} className={filtro === f.id ? 'activa' : ''} onClick={() => setFiltro(f.id)}>
@@ -114,9 +108,8 @@ export default function Turno() {
         ))}
       </div>
 
-      {/* Dosis agrupadas por hora */}
       {Object.keys(grupos).length === 0 && (
-        <div className="tarjeta vacio">✅ No hay dosis en esta vista.</div>
+        <div className="tarjeta vacio"><CircleCheck size={28} /><p>No hay dosis en esta vista.</p></div>
       )}
 
       {Object.entries(grupos).map(([hora, lista]) => (
@@ -128,22 +121,27 @@ export default function Turno() {
                 <div className="dosis-info">
                   <strong>{d.resident.full_name}</strong>
                   <small>Hab. {d.resident.room}</small>
-                  <p className="dosis-med">💊 {d.medication.name} · {d.medication.dose}</p>
+                  <p className="dosis-med"><Pill size={16} /> {d.medication.name} · {d.medication.dose}</p>
                   {d.medication.instructions && <small className="nota">{d.medication.instructions}</small>}
                   {d.status === 'given' && (
-                    <small className="nota">✔ {d.given_at} · {d.given_by} {d.source === 'cuidabot' && '· vía CuidaBot 🤖'}</small>
+                    <small className="nota">
+                      <Check size={14} /> {d.given_at} · {d.given_by}
+                      {d.source === 'cuidabot' && <> · <Bot size={14} /> vía CuidaBot</>}
+                    </small>
                   )}
-                  {d.notes && d.status !== 'given' && <small className="nota">📝 {d.notes}</small>}
+                  {d.notes && d.status !== 'given' && (
+                    <small className="nota"><FileText size={14} /> {d.notes}</small>
+                  )}
                 </div>
 
                 <div className="dosis-acciones">
-                  <span className={`badge badge-${d.status}`}>
-                    {d.is_late ? '⏰ Atrasada' : ESTADOS[d.status]}
+                  <span className={`badge ${d.is_late ? 'badge-late' : `badge-${d.status}`}`}>
+                    {d.is_late ? 'Atrasada' : ESTADOS[d.status]}
                   </span>
                   {d.status === 'pending' && (
                     <>
                       <button className="btn-ok" disabled={ocupado === d.id} onClick={() => darDosis(d)}>
-                        {ocupado === d.id ? 'Guardando…' : '✓ Dar'}
+                        {ocupado === d.id ? 'Guardando…' : <><Check size={18} /> Dar</>}
                       </button>
                       <button className="btn-link" onClick={() => setOmitiendo(d)}>No se dio</button>
                     </>

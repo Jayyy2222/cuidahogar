@@ -4,8 +4,10 @@ import {
   CartesianGrid, Legend, Line, LineChart, ReferenceLine,
   ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from 'recharts';
+import { ArrowLeft, Pencil, Plus, TriangleAlert, UserMinus } from 'lucide-react';
 import { api } from '../api/client';
 import { useAuth } from '../context/AuthContext';
+import { useTheme } from '../context/ThemeContext';
 import FormResidente from '../components/FormResidente';
 import FormMedicamento from '../components/FormMedicamento';
 
@@ -22,6 +24,12 @@ export default function ResidenteDetalle({ residentId }) {
   const navigate = useNavigate();
   const esPersonal = user.role !== 'family';
   const esAdmin = user.role === 'admin';
+
+  const { oscuro } = useTheme();
+  // Los gráficos SVG no leen variables CSS: se les pasan los colores según el tema
+  const colores = oscuro
+    ? { grilla: '#283330', texto: '#92a09a', sis: '#f97066', dia: '#84adff', pulso: '#47cd89', limite: '#fdb022' }
+    : { grilla: '#e1e5df', texto: '#66716c', sis: '#b42318', dia: '#175cd3', pulso: '#187a3f', limite: '#b54708' };
 
   const [residente, setResidente] = useState(null);
   const [signos, setSignos] = useState([]);
@@ -72,7 +80,7 @@ export default function ResidenteDetalle({ residentId }) {
     }
   }
 
-  if (error) return <div className="tarjeta error">⚠️ {error}</div>;
+  if (error) return <div className="tarjeta error"><TriangleAlert size={18} /> {error}</div>;
   if (!residente) return <div className="tarjeta">Cargando ficha…</div>;
 
   const ultimo = residente.latest_vital_sign;
@@ -81,7 +89,9 @@ export default function ResidenteDetalle({ residentId }) {
 
   return (
     <section className="ficha">
-      {esPersonal && <Link to="/residentes" className="volver">← Volver a residentes</Link>}
+      {esPersonal && (
+        <Link to="/residentes" className="volver"><ArrowLeft size={16} /> Volver a residentes</Link>
+      )}
 
       {/* Cabecera */}
       <header className="ficha-cabecera tarjeta">
@@ -90,25 +100,32 @@ export default function ResidenteDetalle({ residentId }) {
           <h1 className="titulo-pagina">{residente.full_name}</h1>
           <p className="subtitulo-normal">
             {residente.age} años · Habitación {residente.room ?? '—'} · Sangre {residente.blood_type ?? '—'}
-            {residente.status === 'inactive' && <span className="badge badge-missed"> Dado de baja</span>}
+            {residente.status === 'inactive' && <> <span className="badge badge-missed">Dado de baja</span></>}
           </p>
-          {residente.allergies && <p className="alergia fuerte">⚠ Alergias: {residente.allergies}</p>}
+          {residente.allergies && (
+            <p className="alergia fuerte"><TriangleAlert size={15} /> Alergias: {residente.allergies}</p>
+          )}
         </div>
         {esPersonal && (
           <div className="ficha-acciones">
-            <button className="btn-secundario" onClick={() => setEditando(true)}>✏️ Editar datos</button>
+            <button className="btn-secundario" onClick={() => setEditando(true)}>
+              <Pencil size={16} /> Editar datos
+            </button>
             {esAdmin && residente.status === 'active' && (
-              <button className="btn-peligro" onClick={darDeBaja}>Dar de baja</button>
+              <button className="btn-peligro" onClick={darDeBaja}>
+                <UserMinus size={16} /> Dar de baja
+              </button>
             )}
           </div>
         )}
       </header>
 
+      {/* Alertas abiertas */}
       {residente.open_alerts?.length > 0 && (
         <div className="aviso-alertas">
           {residente.open_alerts.map((a) => (
             <p key={a.id} className={`alerta-linea nivel-${a.level}`}>
-              {a.level === 'critical' ? '🔴' : '🟠'} {a.message}
+              <TriangleAlert size={16} /> {a.message}
               <small> · {fechaHora(a.created_at)}</small>
             </p>
           ))}
@@ -116,6 +133,7 @@ export default function ResidenteDetalle({ residentId }) {
       )}
 
       <div className="ficha-grilla">
+        {/* Último control */}
         <div className="tarjeta">
           <h2>Último control</h2>
           {ultimo ? (
@@ -132,10 +150,13 @@ export default function ResidenteDetalle({ residentId }) {
           ) : <p className="gris">Sin registros todavía.</p>}
         </div>
 
+        {/* Medicamentos */}
         <div className="tarjeta">
           <div className="tarjeta-cabecera">
             <h2>Medicamentos activos</h2>
-            {esPersonal && <button className="btn-chip" onClick={() => setAgregandoMed(true)}>+ Agregar</button>}
+            {esPersonal && (
+              <button className="btn-chip" onClick={() => setAgregandoMed(true)}><Plus size={15} /> Agregar</button>
+            )}
           </div>
           <ul className="lista-simple">
             {medicamentos.map((m) => (
@@ -152,6 +173,7 @@ export default function ResidenteDetalle({ residentId }) {
           </ul>
         </div>
 
+        {/* Dosis de hoy */}
         <div className="tarjeta">
           <h2>Dosis de hoy</h2>
           <ul className="lista-simple">
@@ -165,13 +187,17 @@ export default function ResidenteDetalle({ residentId }) {
           </ul>
         </div>
 
+        {/* Información interna: solo personal */}
         {esPersonal && (
           <div className="tarjeta">
             <h2>Información</h2>
             {residente.medical_notes && <p><strong>Notas médicas:</strong> {residente.medical_notes}</p>}
-            <p><strong>Emergencia:</strong> {residente.emergency_contact?.name ?? '—'} · {residente.emergency_contact?.phone ?? ''}</p>
+            <p>
+              <strong>Emergencia:</strong> {residente.emergency_contact?.name ?? '—'} · {residente.emergency_contact?.phone ?? ''}
+            </p>
             {residente.family?.length > 0 && (
-              <p><strong>Familia en el sistema:</strong>{' '}
+              <p>
+                <strong>Familia en el sistema:</strong>{' '}
                 {residente.family.map((f) => `${f.name} (${f.relationship ?? 'familiar'})`).join(', ')}
               </p>
             )}
@@ -179,20 +205,22 @@ export default function ResidenteDetalle({ residentId }) {
         )}
       </div>
 
+      {/* Gráfico */}
       <div className="tarjeta">
         <h2>Presión y pulso · últimos 7 días</h2>
         {serie.length === 0 ? <p className="gris">Sin datos para graficar.</p> : (
           <ResponsiveContainer width="100%" height={280}>
             <LineChart data={serie} margin={{ top: 10, right: 20, left: 0, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
-              <XAxis dataKey="etiqueta" fontSize={11} interval="preserveStartEnd" />
-              <YAxis domain={[40, 200]} fontSize={12} />
-              <Tooltip />
+              <CartesianGrid strokeDasharray="3 3" stroke={colores.grilla} />
+              <XAxis dataKey="etiqueta" fontSize={11} interval="preserveStartEnd" stroke={colores.texto} />
+              <YAxis domain={[40, 200]} fontSize={12} stroke={colores.texto} />
+              <Tooltip contentStyle={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 8, color: 'var(--text)' }} />
               <Legend />
-              <ReferenceLine y={160} stroke="#f59e0b" strokeDasharray="5 5" label={{ value: 'Límite 160', fontSize: 11, fill: '#b45309' }} />
-              <Line type="monotone" dataKey="sistolica" name="Sistólica" stroke="#b91c1c" strokeWidth={2} dot={{ r: 3 }} />
-              <Line type="monotone" dataKey="diastolica" name="Diastólica" stroke="#2563eb" strokeWidth={2} dot={{ r: 3 }} />
-              <Line type="monotone" dataKey="pulso" name="Pulso" stroke="#16a34a" strokeWidth={2} dot={{ r: 3 }} />
+              <ReferenceLine y={160} stroke={colores.limite} strokeDasharray="5 5"
+                             label={{ value: 'Límite 160', fontSize: 11, fill: colores.limite }} />
+              <Line type="monotone" dataKey="sistolica" name="Sistólica" stroke={colores.sis} strokeWidth={2} dot={{ r: 3 }} />
+              <Line type="monotone" dataKey="diastolica" name="Diastólica" stroke={colores.dia} strokeWidth={2} dot={{ r: 3 }} />
+              <Line type="monotone" dataKey="pulso" name="Pulso" stroke={colores.pulso} strokeWidth={2} dot={{ r: 3 }} />
             </LineChart>
           </ResponsiveContainer>
         )}
@@ -219,6 +247,7 @@ export default function ResidenteDetalle({ residentId }) {
   );
 }
 
+// ─── Un valor del último control ───
 function Signo({ etiqueta, valor, unidad }) {
   return (
     <div className="signo">
@@ -229,6 +258,7 @@ function Signo({ etiqueta, valor, unidad }) {
   );
 }
 
+// ─── Formulario de signos vitales ───
 const CAMPOS = [
   { name: 'systolic', label: 'Sistólica (mmHg)', placeholder: '120' },
   { name: 'diastolic', label: 'Diastólica (mmHg)', placeholder: '80' },

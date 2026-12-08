@@ -1,14 +1,15 @@
 import { useCallback, useEffect, useState } from 'react';
+import { Plus, TriangleAlert, X } from 'lucide-react';
 import { api } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import Modal from '../components/Modal';
 
-const ROLES = { admin: 'Administrador', nurse: 'Enfermería', family: 'Familiar' };
+const ROLES = { admin: 'Administración', nurse: 'Enfermería', family: 'Familiar' };
 const FILTROS = [
   { id: '', texto: 'Todos' },
   { id: 'nurse', texto: 'Enfermería' },
   { id: 'family', texto: 'Familiares' },
-  { id: 'admin', texto: 'Administradores' },
+  { id: 'admin', texto: 'Administración' },
 ];
 
 export default function Usuarios() {
@@ -61,7 +62,7 @@ export default function Usuarios() {
           <h1 className="titulo-pagina">Usuarios</h1>
           <p className="subtitulo">Personal del hogar y familiares con acceso</p>
         </div>
-        <button className="btn-primario" onClick={() => setCreando(true)}>+ Nuevo usuario</button>
+        <button className="btn-primario" onClick={() => setCreando(true)}><Plus size={18} /> Nuevo usuario</button>
       </header>
 
       <div className="pestanas">
@@ -70,13 +71,15 @@ export default function Usuarios() {
         ))}
       </div>
 
-      {error && <div className="tarjeta error">⚠️ {error}</div>}
+      {error && <div className="tarjeta error"><TriangleAlert size={18} /> {error}</div>}
 
       <div className="lista-usuarios">
         {usuarios?.map((u) => (
           <article key={u.id} className="usuario-card tarjeta">
             <div className="usuario-datos">
-              <div className="avatar">{u.name.split(' ').map((p) => p[0]).slice(0, 2).join('')}</div>
+              <div className="avatar">
+                {u.name.replace(/^Lic\.\s*/, '').split(' ').map((p) => p[0]).slice(0, 2).join('')}
+              </div>
               <div>
                 <strong>{u.name}</strong> <span className="etiqueta">{ROLES[u.role]}</span>
                 <div className="gris pequeno">{u.email}{u.phone && ` · ${u.phone}`}</div>
@@ -92,7 +95,7 @@ export default function Usuarios() {
                 {u.residents.map((r) => (
                   <span key={r.id} className="chip">
                     {r.first_name} {r.last_name} ({r.pivot?.relationship ?? 'familiar'})
-                    <button aria-label="Quitar vínculo" onClick={() => desvincular(u, r)}>×</button>
+                    <button aria-label="Quitar vínculo" onClick={() => desvincular(u, r)}><X size={14} /></button>
                   </span>
                 ))}
                 <Vincular usuario={u} residentes={residentes} onListo={cargar} />
@@ -135,7 +138,7 @@ function Vincular({ usuario, residentes, onListo }) {
   return (
     <div className="vincular">
       <select value={residenteId} onChange={(e) => setResidenteId(e.target.value)}>
-        <option value="">+ Vincular residente…</option>
+        <option value="">Vincular residente…</option>
         {disponibles.map((r) => <option key={r.id} value={r.id}>{r.full_name} · Hab. {r.room}</option>)}
       </select>
       {residenteId && (
@@ -189,7 +192,7 @@ function FormUsuario({ onCerrar, onGuardado }) {
           <select name="role" value={valores.role} onChange={cambiar}>
             <option value="nurse">Enfermería</option>
             <option value="family">Familiar</option>
-            <option value="admin">Administrador</option>
+            <option value="admin">Administración</option>
           </select>
         </label>
         {campo('phone', 'Teléfono')}

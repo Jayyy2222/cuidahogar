@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
   CartesianGrid, Legend, Line, LineChart, ReferenceLine,
   ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from 'recharts';
 import { api } from '../api/client';
 import { useAuth } from '../context/AuthContext';
+import FormResidente from '../components/FormResidente';
+import FormMedicamento from '../components/FormMedicamento';
 
 const ESTADOS = { pending: 'Pendiente', given: 'Dada', missed: 'Omitida', refused: 'Rechazada' };
 const hora = (iso) => new Date(iso).toLocaleTimeString('es-BO', { hour: '2-digit', minute: '2-digit' });
@@ -13,20 +15,22 @@ const fechaHora = (iso) => new Date(iso).toLocaleString('es-BO', {
   day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit',
 });
 
-// residentId llega como prop (vista familia) o desde la URL (/residentes/3)
 export default function ResidenteDetalle({ residentId }) {
   const params = useParams();
   const id = residentId ?? params.id;
   const { user } = useAuth();
+  const navigate = useNavigate();
   const esPersonal = user.role !== 'family';
+  const esAdmin = user.role === 'admin';
 
   const [residente, setResidente] = useState(null);
   const [signos, setSignos] = useState([]);
   const [error, setError] = useState('');
+  const [editando, setEditando] = useState(false);
+  const [agregandoMed, setAgregandoMed] = useState(false);
 
   const cargar = useCallback(async () => {
     try {
-      // Las dos peticiones salen al mismo tiempo
       const [r, s] = await Promise.all([
         api(`/residents/${id}`),
         api(`/residents/${id}/vital-signs?days=7`),
@@ -41,7 +45,6 @@ export default function ResidenteDetalle({ residentId }) {
 
   useEffect(() => { cargar(); }, [cargar]);
 
-  // Datos para el gráfico: del más antiguo al más reciente
   const serie = useMemo(() => [...signos].reverse().map((v) => ({
     etiqueta: fechaHora(v.measured_at),
     sistolica: v.systolic,
@@ -49,10 +52,32 @@ export default function ResidenteDetalle({ residentId }) {
     pulso: v.heart_rate,
   })), [signos]);
 
+  async function darDeBaja() {
+    if (!confirm(`¿Dar de baja a ${residente.full_name}? Su historial se conserva.`)) return;
+    try {
+      await api(`/residents/${id}`, { method: 'DELETE' });
+      navigate('/residentes');
+    } catch (e) {
+      alert(e.message);
+    }
+  }
+
+  async function suspender(med) {
+    if (!confirm(`¿Suspender ${med.name} ${med.dose}? Se quitarán sus dosis pendientes de hoy.`)) return;
+    try {
+      await api(`/medications/${med.id}/suspend`, { method: 'POST' });
+      cargar();
+    } catch (e) {
+      alert(e.message);
+    }
+  }
+
   if (error) return <div className="tarjeta error">⚠️ {error}</div>;
   if (!residente) return <div className="tarjeta">Cargando ficha…</div>;
 
   const ultimo = residente.latest_vital_sign;
+  const medicamentos = residente.medications ?? [];
+  const dosisHoy = residente.today_doses ?? [];
 
   return (
     <section className="ficha">
@@ -61,16 +86,24 @@ export default function ResidenteDetalle({ residentId }) {
       {/* Cabecera */}
       <header className="ficha-cabecera tarjeta">
         <div className="avatar grande">{residente.first_name[0]}{residente.last_name[0]}</div>
-        <div>
+        <div className="ficha-titulo">
           <h1 className="titulo-pagina">{residente.full_name}</h1>
           <p className="subtitulo-normal">
-            {residente.age} años · Habitación {residente.room} · Sangre {residente.blood_type ?? '—'}
+            {residente.age} años · Habitación {residente.room ?? '—'} · Sangre {residente.blood_type ?? '—'}
+            {residente.status === 'inactive' && <span className="badge badge-missed"> Dado de baja</span>}
           </p>
           {residente.allergies && <p className="alergia fuerte">⚠ Alergias: {residente.allergies}</p>}
         </div>
+        {esPersonal && (
+          <div className="ficha-acciones">
+            <button className="btn-secundario" onClick={() => setEditando(true)}>✏️ Editar datos</button>
+            {esAdmin && residente.status === 'active' && (
+              <button className="btn-peligro" onClick={darDeBaja}>Dar de baja</button>
+            )}
+          </div>
+        )}
       </header>
 
-      {/* Alertas abiertas */}
       {residente.open_alerts?.length > 0 && (
         <div className="aviso-alertas">
           {residente.open_alerts.map((a) => (
@@ -83,7 +116,6 @@ export default function ResidenteDetalle({ residentId }) {
       )}
 
       <div className="ficha-grilla">
-        {/* Último control */}
         <div className="tarjeta">
           <h2>Último control</h2>
           {ultimo ? (
@@ -100,34 +132,39 @@ export default function ResidenteDetalle({ residentId }) {
           ) : <p className="gris">Sin registros todavía.</p>}
         </div>
 
-        {/* Medicamentos */}
         <div className="tarjeta">
-          <h2>Medicamentos activos</h2>
+          <div className="tarjeta-cabecera">
+            <h2>Medicamentos activos</h2>
+            {esPersonal && <button className="btn-chip" onClick={() => setAgregandoMed(true)}>+ Agregar</button>}
+          </div>
           <ul className="lista-simple">
-            {(residente.medications ?? []).map((m) => (
-              <li key={m.id}>
-                <strong>{m.name}</strong> {m.dose}
-                <small> · {m.schedule_times.join(', ')}</small>
-                {m.instructions && <div className="gris pequeno">{m.instructions}</div>}
+            {medicamentos.map((m) => (
+              <li key={m.id} className="fila-med">
+                <div>
+                  <strong>{m.name}</strong> {m.dose}
+                  <small> · {m.schedule_times.join(', ')}</small>
+                  {m.instructions && <div className="gris pequeno">{m.instructions}</div>}
+                </div>
+                {esPersonal && <button className="btn-link" onClick={() => suspender(m)}>Suspender</button>}
               </li>
             ))}
-{!residente.medications?.length && <li className="gris">Sin medicamentos activos.</li>}          </ul>
+            {medicamentos.length === 0 && <li className="gris">Sin medicamentos activos.</li>}
+          </ul>
         </div>
 
-        {/* Dosis de hoy */}
         <div className="tarjeta">
           <h2>Dosis de hoy</h2>
           <ul className="lista-simple">
-            {(residente.today_doses ?? []).map((d) => (
+            {dosisHoy.map((d) => (
               <li key={d.id} className="fila-dosis">
-                <span>{hora(d.scheduled_at)} · {d.medication.name}</span>
+                <span>{hora(d.scheduled_at)} · {d.medication?.name}</span>
                 <span className={`badge badge-${d.status}`}>{ESTADOS[d.status]}</span>
               </li>
             ))}
-{!residente.today_doses?.length && <li className="gris">No hay dosis programadas hoy.</li>}          </ul>
+            {dosisHoy.length === 0 && <li className="gris">No hay dosis programadas hoy.</li>}
+          </ul>
         </div>
 
-        {/* Datos internos: solo personal */}
         {esPersonal && (
           <div className="tarjeta">
             <h2>Información</h2>
@@ -142,7 +179,6 @@ export default function ResidenteDetalle({ residentId }) {
         )}
       </div>
 
-      {/* Gráfico */}
       <div className="tarjeta">
         <h2>Presión y pulso · últimos 7 días</h2>
         {serie.length === 0 ? <p className="gris">Sin datos para graficar.</p> : (
@@ -162,13 +198,27 @@ export default function ResidenteDetalle({ residentId }) {
         )}
       </div>
 
-      {/* Registrar signos: solo personal */}
-      {esPersonal && <FormSignos residentId={id} onGuardado={cargar} />}
+      {esPersonal && residente.status === 'active' && <FormSignos residentId={id} onGuardado={cargar} />}
+
+      {/* Ventanas */}
+      {editando && (
+        <FormResidente
+          residente={residente}
+          onCerrar={() => setEditando(false)}
+          onGuardado={() => { setEditando(false); cargar(); }}
+        />
+      )}
+      {agregandoMed && (
+        <FormMedicamento
+          residentId={id}
+          onCerrar={() => setAgregandoMed(false)}
+          onGuardado={() => { setAgregandoMed(false); cargar(); }}
+        />
+      )}
     </section>
   );
 }
 
-// ─── Un valor del último control ───
 function Signo({ etiqueta, valor, unidad }) {
   return (
     <div className="signo">
@@ -179,7 +229,6 @@ function Signo({ etiqueta, valor, unidad }) {
   );
 }
 
-// ─── Formulario para registrar signos vitales ───
 const CAMPOS = [
   { name: 'systolic', label: 'Sistólica (mmHg)', placeholder: '120' },
   { name: 'diastolic', label: 'Diastólica (mmHg)', placeholder: '80' },
@@ -190,15 +239,13 @@ const CAMPOS = [
 ];
 
 function FormSignos({ residentId, onGuardado }) {
-  const vacio = Object.fromEntries(CAMPOS.map((c) => [c.name, ''])); // { systolic: '', ... }
+  const vacio = Object.fromEntries(CAMPOS.map((c) => [c.name, '']));
   const [valores, setValores] = useState({ ...vacio, notes: '' });
   const [errores, setErrores] = useState({});
   const [mensaje, setMensaje] = useState(null);
   const [enviando, setEnviando] = useState(false);
 
-  function cambiar(e) {
-    setValores({ ...valores, [e.target.name]: e.target.value });
-  }
+  const cambiar = (e) => setValores({ ...valores, [e.target.name]: e.target.value });
 
   async function guardar(e) {
     e.preventDefault();
@@ -206,7 +253,6 @@ function FormSignos({ residentId, onGuardado }) {
     setErrores({});
     setMensaje(null);
 
-    // Enviar solo lo que se llenó, convertido a número
     const body = {};
     for (const c of CAMPOS) {
       if (valores[c.name] !== '') body[c.name] = Number(valores[c.name]);
@@ -219,7 +265,8 @@ function FormSignos({ residentId, onGuardado }) {
         ? { tipo: r.alert.level, texto: `Se generó una alerta ${r.alert.level === 'critical' ? 'CRÍTICA' : 'de advertencia'}: ${r.alert.message}` }
         : { tipo: 'ok', texto: 'Registrado. Todos los valores están dentro de rango.' });
       setValores({ ...vacio, notes: '' });
-      onGuardado();                         // recarga la ficha y el gráfico
+      onGuardado();
+      window.dispatchEvent(new Event('alertas:cambio'));
     } catch (err) {
       setErrores(err.errors);
       setMensaje({ tipo: 'error', texto: err.message });
@@ -245,12 +292,8 @@ function FormSignos({ residentId, onGuardado }) {
         Observaciones
         <input name="notes" value={valores.notes} onChange={cambiar} placeholder="Opcional" />
       </label>
-
       {mensaje && <p className={`mensaje mensaje-${mensaje.tipo}`}>{mensaje.texto}</p>}
-
-      <button className="btn-primario" disabled={enviando}>
-        {enviando ? 'Guardando…' : 'Guardar control'}
-      </button>
+      <button className="btn-primario" disabled={enviando}>{enviando ? 'Guardando…' : 'Guardar control'}</button>
     </form>
   );
 }

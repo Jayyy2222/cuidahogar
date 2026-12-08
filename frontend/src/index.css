@@ -209,3 +209,44 @@ form.tarjeta .btn-primario { justify-self: start; padding-inline: 1.5rem; }
 @media (max-width: 800px) {
   .alerta-card { flex-direction: column; align-items: stretch; }
 }
+/* ─── Modal reutilizable ─── */
+.modal { max-height: 90vh; overflow-y: auto; }
+.modal-cabecera { display: flex; justify-content: space-between; align-items: center; }
+.btn-cerrar { border: 0; background: none; font-size: 1.6rem; line-height: 1; color: var(--gris); }
+.form-modal { display: grid; gap: .8rem; }
+.form-grilla.dos { grid-template-columns: 1fr 1fr; margin: 0; }
+.ancho-completo { grid-column: 1 / -1; }
+.modal:has(.form-grilla.dos) { max-width: 640px; }
+
+/* ─── Ficha: acciones ─── */
+.ficha-titulo { flex: 1; }
+.ficha-acciones { display: flex; flex-direction: column; gap: .4rem; align-self: flex-start; }
+.btn-peligro { padding: .5rem 1rem; border: 1px solid #fecaca; border-radius: 10px; background: #fff; color: var(--rojo); }
+.btn-peligro:hover { background: #fee2e2; }
+.tarjeta-cabecera { display: flex; justify-content: space-between; align-items: center; margin-bottom: .8rem; }
+.tarjeta-cabecera h2 { margin: 0; }
+.fila-med { display: flex; justify-content: space-between; align-items: flex-start; gap: .5rem; }
+
+/* ─── Horarios del medicamento ─── */
+.horarios { border: 1px solid var(--borde); border-radius: 10px; padding: .8rem; display: grid; gap: .5rem; }
+.horarios legend { font-weight: 600; font-size: .95rem; padding: 0 .3rem; }
+.horario-fila { display: flex; gap: .5rem; align-items: center; }
+.horarios .btn-chip { justify-self: start; }
+
+/* ─── Usuarios ─── */
+.lista-usuarios { display: grid; gap: .6rem; }
+.usuario-card { display: grid; gap: .7rem; padding: 1rem 1.2rem; }
+.usuario-datos { display: flex; gap: .8rem; align-items: center; }
+.btn-eliminar { margin-left: auto; color: var(--rojo); }
+.usuario-vinculos { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; padding-left: 3.6rem; }
+.chip { display: inline-flex; align-items: center; gap: .3rem; background: var(--verde-claro); color: var(--verde);
+        padding: .25rem .4rem .25rem .7rem; border-radius: 999px; font-size: .85rem; font-weight: 600; }
+.chip button { border: 0; background: none; color: var(--verde); font-size: 1.1rem; line-height: 1; padding: 0 .2rem; }
+.vincular { display: flex; gap: .4rem; flex-wrap: wrap; }
+.vincular select, .vincular input { padding: .35rem .6rem; font-size: .85rem; }
+
+@media (max-width: 800px) {
+  .form-grilla.dos { grid-template-columns: 1fr; }
+  .ficha-cabecera { flex-wrap: wrap; }
+  .usuario-vinculos { padding-left: 0; }
+}

@@ -4,11 +4,11 @@ import ProtectedRoute from './components/ProtectedRoute';
 import Layout from './components/Layout';
 import Login from './pages/Login';
 import Turno from './pages/Turno';
-import Pendiente from './pages/Pendiente';
 import Residentes from './pages/Residentes';
 import ResidenteDetalle from './pages/ResidenteDetalle';
 import Alertas from './pages/Alertas';
 import MiFamiliar from './pages/MiFamiliar';
+import Usuarios from './pages/Usuarios';
 // "/" lleva a cada rol a su página principal
 function RedireccionInicio() {
   const { user } = useAuth();
@@ -37,7 +37,7 @@ export default function App() {
 
               {/* Solo admin */}
               <Route element={<ProtectedRoute roles={['admin']} />}>
-                <Route path="/usuarios" element={<Pendiente titulo="Usuarios" />} />
+                                <Route path="/usuarios" element={<Usuarios />} />
               </Route>
 
               {/* Solo familia */}

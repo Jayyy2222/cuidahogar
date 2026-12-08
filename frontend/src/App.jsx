@@ -1,8 +1,16 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
-import { AuthProvider } from './context/AuthContext';
+import { AuthProvider, useAuth } from './context/AuthContext';
 import ProtectedRoute from './components/ProtectedRoute';
+import Layout from './components/Layout';
 import Login from './pages/Login';
-import Inicio from './pages/Inicio';
+import Turno from './pages/Turno';
+import Pendiente from './pages/Pendiente';
+
+// "/" lleva a cada rol a su página principal
+function RedireccionInicio() {
+  const { user } = useAuth();
+  return <Navigate to={user.role === 'family' ? '/mi-familiar' : '/turno'} replace />;
+}
 
 export default function App() {
   return (
@@ -11,9 +19,28 @@ export default function App() {
         <Routes>
           <Route path="/login" element={<Login />} />
 
-          {/* Todo lo de adentro requiere sesión */}
+          {/* Con sesión: todo dentro del Layout (menú lateral) */}
           <Route element={<ProtectedRoute />}>
-            <Route path="/" element={<Inicio />} />
+            <Route element={<Layout />}>
+              <Route path="/" element={<RedireccionInicio />} />
+              <Route path="/alertas" element={<Pendiente titulo="Alertas" />} />
+
+              {/* Solo personal */}
+              <Route element={<ProtectedRoute roles={['admin', 'nurse']} />}>
+                <Route path="/turno" element={<Turno />} />
+                <Route path="/residentes" element={<Pendiente titulo="Residentes" />} />
+              </Route>
+
+              {/* Solo admin */}
+              <Route element={<ProtectedRoute roles={['admin']} />}>
+                <Route path="/usuarios" element={<Pendiente titulo="Usuarios" />} />
+              </Route>
+
+              {/* Solo familia */}
+              <Route element={<ProtectedRoute roles={['family']} />}>
+                <Route path="/mi-familiar" element={<Pendiente titulo="Mi familiar" />} />
+              </Route>
+            </Route>
           </Route>
 
           <Route path="*" element={<Navigate to="/" replace />} />
